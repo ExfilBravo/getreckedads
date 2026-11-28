@@ -1,0 +1,19 @@
+{
+  "slug": "getreckedads",
+  "name": {
+    "en-US": "GetReckedAds"
+  },
+  "summary": {
+    "en-US": "Blocks ads and trackers, then goes further: skips YouTube sponsor reads and promos, rejects cookie banners, cleans tracking links and fixes broken sites in one click. Free, open source and private by design."
+  },
+  "description": {
+    "en-US": "GetReckedAds blocks ads, trackers and malware sites using the same public filter lists as uBlock Origin and Ghostery's open-source filter engine. Then it goes further.\n\n**YouTube**\n- Ads are removed from YouTube's data before the player sees them. Anything that slips through is skipped.\n- SponsorBlock built in: sponsor reads, intros and \"like and subscribe\" bits are skipped, with an Undo.\n- Promos that SponsorBlock doesn't know about are found in the video's captions and skipped automatically.\n- A ✂ button in the player (desktop and phone) marks a part yourself. It's skipped from then on, and you can share it with SponsorBlock.\n- Optional: hide Shorts, hide end-screen cards, pick a preferred video quality.\n\n**Annoyances**\n- Cookie banners are answered \"reject all\" for you.\n- \"Turn off your ad blocker\" walls are removed and scrolling unlocked.\n- Floating autoplay video boxes on news sites are closed.\n\n**Privacy**\n- Tracking tags (utm_, fbclid, gclid and friends) are stripped from links, including when you copy them.\n- \"You are leaving\" redirect hops on Google, Facebook, Reddit and others go straight to the destination.\n- Trackers disguised as part of a site are unmasked and blocked.\n- Other sites only see which site you came from, never the exact page.\n\n**Easy to fix, easy to understand**\n- \"Site broken? Fix it\" relaxes blocking for one site in one click.\n- Hide anything with the element picker, which also works with touch on Android.\n- A plain-English log names the rule and list behind every block.\n- A weekly \"what got wrecked\" summary.\n\n**AI ad hunter**\nA small neural network running on your device catches ads no filter list knows yet. Undo is one click, and it learns nothing about you.\n\n**Phone and computer**\nCopy your setup between devices with a link or QR code. No account.\n\n**Private by design**\nEverything runs in your browser. The only exception is optional and off until you say yes: SponsorBlock lookups send the first 4 characters of a hash of the video's ID, which thousands of videos share.\n\nOpen source (GPL-3.0): https://github.com/ExfilBravo/getreckedads\n\nBuilt on Ghostery's adblocker engine and DuckDuckGo's autoconsent, with filter lists from uBlock Origin, EasyList, AdGuard, Peter Lowe and malware-filter, and SponsorBlock data from sponsor.ajay.app. Not affiliated with any of them."
+  },
+  "homepage": {
+    "en-US": "https://github.com/ExfilBravo/getreckedads"
+  },
+  "categories": [
+    "privacy-security"
+  ],
+  "default_locale": "en-US"
+}
