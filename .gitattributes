@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Filter lists are kept byte-for-byte (some are served with CRLF); the engine snapshot is built from them.
+assets/lists/*.txt -text
+*.png binary
+*.xpi binary
+*.zip binary

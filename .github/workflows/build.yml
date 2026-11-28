@@ -1,0 +1,25 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    # Same kind of machine Mozilla's reviewers use (Ubuntu, ARM64, Node 24).
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: node --test tests/unit/*.test.mjs
+      - run: node build.mjs
+      - name: Checksums of every file in the add-on
+        run: |
+          cd dist && find . -type f | sort | xargs sha256sum > ../dist-sha256.txt
+          sha256sum ../dist-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-sha256
+          path: dist-sha256.txt

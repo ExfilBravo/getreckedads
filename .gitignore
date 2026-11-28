@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-test/
+.build/
+releases/
+web-ext-artifacts/
+tests/e2e/out/
+amo-credentials.json
+*.tmp.mjs
+updates-site/
+art/
+.vscode/

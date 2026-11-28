@@ -1,0 +1,95 @@
+{
+  "manifest_version": 2,
+  "name": "__NAME__",
+  "version": "0.0.0",
+  "description": "Blocks ads, trackers, cookie banners and other annoyances. Built-in SponsorBlock, link cleaning and a one-click fix for broken sites.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "__ID__",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ],
+        "optional": [
+          "browsingActivity"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "<all_urls>",
+    "webRequest",
+    "webRequestBlocking",
+    "webNavigation",
+    "tabs",
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "dns",
+    "alarms",
+    "menus"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": true
+  },
+  "browser_action": {
+    "default_icon": "icons/icon.svg",
+    "default_popup": "popup.html",
+    "default_title": "__NAME__"
+  },
+  "options_ui": {
+    "page": "dashboard.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://youtube.com/*",
+        "*://music.youtube.com/*"
+      ],
+      "js": [
+        "youtube.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://exfilbravo.github.io/getreckedads-updates/sync*"
+      ],
+      "js": [
+        "syncpage.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "pick-element": {
+      "description": "Pick an element on the page to hide"
+    }
+  }
+}
