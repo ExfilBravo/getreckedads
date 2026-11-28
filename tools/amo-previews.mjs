@@ -33,14 +33,16 @@ const done = (have.data.previews || []).length;
 console.log(`previews already there: ${done}`);
 for (let i = done; i < SHOTS.length; i++) {
   const [file, caption] = SHOTS[i];
+  // The image goes up as a form; the caption (a per-language object) is set after, as JSON.
   const r = await call('POST', `${ADDON}previews/`, () => {
     const form = new FormData();
     form.append('image', new Blob([fs.readFileSync(path.join(root, 'tests/e2e/out', file))], { type: 'image/png' }), file);
     form.append('position', String(i));
-    form.append('caption', JSON.stringify({ 'en-US': caption }));
     return { form };
   });
-  console.log(file, r.status, r.status < 300 ? `ok ${JSON.stringify(r.data.caption)}` : JSON.stringify(r.data).slice(0, 300));
+  if (r.status >= 300) { console.log(file, r.status, JSON.stringify(r.data).slice(0, 300)); continue; }
+  const c = await call('PATCH', `${ADDON}previews/${r.data.id}/`, () => ({ json: { caption: { 'en-US': caption } } }));
+  console.log(file, 'uploaded', c.status < 300 ? `caption ok` : `caption ${c.status} ${JSON.stringify(c.data).slice(0, 200)}`);
   await sleep(30000);
 }
 console.log('previews done');
