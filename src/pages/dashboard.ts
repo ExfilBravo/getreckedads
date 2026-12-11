@@ -235,6 +235,7 @@ function sentence(e: LogEntry): string {
     case 'allow': return `Allowed ${what} from <b>${host}</b>`;
     case 'exception': return `Allowed ${what} from <b>${host}</b> because an exception rule says it’s needed`;
     case 'ai': return `AI hid a likely ad that no filter list caught: ${esc(e.detail || '')}`;
+    case 'popup': return e.type === 'popup' ? `Closed a pop-up ad to <b>${host}</b>` : `Stopped the page being sent to an ad at <b>${host}</b>`;
     case 'consent': case 'sponsor': case 'ytprune': case 'note': {
       const t = esc(e.detail || '');
       return t.charAt(0).toUpperCase() + t.slice(1);

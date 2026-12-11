@@ -10,6 +10,7 @@ import { log, onLog, onBlocked, peekTab, dropTab, stats, setTabIcon, scheduleBad
 import { CATALOG, normalizeSettings, type Settings, type SiteMode } from '../shared/settings';
 import { idbGet, idbSet } from './store';
 import { initHistory, noteBlocked, rollHistory, weekSummary } from './history';
+import { initPopups, noteUserLink, matchPopup } from './popups';
 import { initSbConsent, sbConsent, setTestSbConsent, welcomeOnInstall } from './sbconsent';
 import { makeTransfer, offerTransfer, transferPreview, applyTransfer, cancelTransfer } from './transfer';
 
@@ -47,6 +48,7 @@ async function start(): Promise<void> {
   if (saved && typeof saved === 'object') Object.assign(stats, saved, { dirty: false });
   await initHistory();
   await initSbConsent();
+  initPopups();
   onBlocked(noteBlocked);
   setBadgeEnabled(settings().badgeCount);
   await initScriptlets();
@@ -246,6 +248,9 @@ browser.runtime.onMessage.addListener((m: Msg, sender) => {
     }
     case 'yt:segments':
       return sponsorSegments(String(m.videoId));
+    case 'cs:link':
+      noteUserLink(sender.tab?.id ?? -1, String(m.url || ''));
+      return;
     case 'cs:note':
       addLog({ kind: 'note', tabId: sender.tab?.id ?? -1, url: sender.url, detail: String(m.detail || '') });
       return;
@@ -359,6 +364,10 @@ async function testMessage(m: Msg): Promise<unknown> {
     case 'test:popupFor': {
       const t = await browser.tabs.get(Number(m.tabId));
       return popupState(Number(m.tabId), t.url || '');
+    }
+    case 'test:popupMatch': {
+      const f = matchPopup(getEngine(), String(m.url), String(m.opener));
+      return f ? f.toString() : null;
     }
     case 'test:sbConsent':
       setTestSbConsent(m.on === null ? null : Boolean(m.on));

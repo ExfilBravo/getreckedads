@@ -21,6 +21,7 @@ export function buildSnapshot(root: string, outDir: string) {
   Buffer.from(a.ids.buffer, a.ids.byteOffset, a.ids.byteLength).copy(attr, 4);
   Buffer.from(a.lists.buffer, a.lists.byteOffset, a.lists.byteLength).copy(attr, 4 + a.ids.byteLength);
   fs.writeFileSync(path.join(outDir, 'attribution.bin'), attr);
+  fs.writeFileSync(path.join(outDir, 'popup.txt'), res.popup);
   const meta = { builtAt: fs.readFileSync(path.join(root, 'assets/fetched-at.txt'), 'utf8').trim(), listIds: a.listIds, counts: res.counts };
   fs.writeFileSync(path.join(outDir, 'snapshot.json'), JSON.stringify(meta));
   return { ms: res.ms, size: bytes.length, counts: res.counts };

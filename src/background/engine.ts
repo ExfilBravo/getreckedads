@@ -6,6 +6,8 @@ import { ENGINE_CONFIG, firefoxEnv, listForFilter, type CompileResult, type List
 import { idbGet, idbSet } from './store';
 import { CATALOG, type ListInfo, type Settings } from '../shared/settings';
 import { settings, onSettings } from './settings-store';
+import { setListPopupRules, setMyPopupRules } from './popups';
+import { popupFilterText } from '../shared/popups';
 
 export interface ListStatus {
   id: string;
@@ -17,7 +19,7 @@ export interface ListStatus {
   cosmetic?: number;
 }
 interface StoredList { text: string; etag?: string; lastModified?: string; fetchedAt: number; checkedAt: number }
-interface CachedEngine { key: string; bytes: Uint8Array; attr: Uint8Array; builtAt: number; counts: CompileResult['counts'] }
+interface CachedEngine { key: string; bytes: Uint8Array; attr: Uint8Array; builtAt: number; counts: CompileResult['counts']; popup?: string }
 
 export type EngineSource = 'none' | 'bundled' | 'cache' | 'rebuilt';
 
@@ -74,8 +76,9 @@ function encodeAttribution(a: CompileResult['attribution']): Uint8Array {
   return out;
 }
 
-function install(e: FiltersEngine, attr: CompileResult['attribution'], source: EngineSource, builtAt: number, counts: CompileResult['counts']): void {
+function install(e: FiltersEngine, attr: CompileResult['attribution'], source: EngineSource, builtAt: number, counts: CompileResult['counts'], popup: string): void {
   engine = e;
+  setListPopupRules(popup);
   attribution = attr;
   customIds = { network: [], cosmetic: [] };
   customTextApplied = '';
@@ -110,6 +113,7 @@ export function applyCustomFilters(text: string): void {
   );
   customIds = { network: net.map((f) => f.getId()), cosmetic: cos.map((f) => f.getId()) };
   customTextApplied = text;
+  setMyPopupRules(popupFilterText(text));
   for (const fn of changeListeners) fn();
 }
 
@@ -120,13 +124,14 @@ export function filterSource(id: number): string | undefined {
 
 async function loadBundled(): Promise<boolean> {
   const t0 = performance.now();
-  const [bytes, attr, meta] = await Promise.all([
+  const [bytes, attr, meta, popup] = await Promise.all([
     fetch(browser.runtime.getURL('snapshot/engine.bin')).then((r) => r.arrayBuffer()),
     fetch(browser.runtime.getURL('snapshot/attribution.bin')).then((r) => r.arrayBuffer()),
     fetch(browser.runtime.getURL('snapshot/snapshot.json')).then((r) => r.json()),
+    fetch(browser.runtime.getURL('snapshot/popup.txt')).then((r) => r.text()).catch(() => ''),
   ]);
   const e = FiltersEngine.deserialize(new Uint8Array(bytes));
-  install(e, decodeAttribution(new Uint8Array(attr), meta.listIds), 'bundled', Date.parse(meta.builtAt) || 0, meta.counts);
+  install(e, decodeAttribution(new Uint8Array(attr), meta.listIds), 'bundled', Date.parse(meta.builtAt) || 0, meta.counts, popup);
   engineInfo.loadMs = Math.round(performance.now() - t0);
   return true;
 }
@@ -134,12 +139,13 @@ async function loadBundled(): Promise<boolean> {
 async function loadCached(key: string): Promise<boolean> {
   const t0 = performance.now();
   const cached = await idbGet<CachedEngine>('engine');
-  if (!cached || cached.key !== key) return false;
+  // A cache from before pop-up rules existed is rebuilt once, so pop-ups get blocked too.
+  if (!cached || cached.key !== key || typeof cached.popup !== 'string') return false;
   try {
     const e = FiltersEngine.deserialize(cached.bytes);
     const listIds = enabledLists(settings()).map((l) => l.id);
     const meta = await idbGet<{ listIds: string[] }>('engine-meta');
-    install(e, decodeAttribution(cached.attr, meta?.listIds || listIds), 'cache', cached.builtAt, cached.counts);
+    install(e, decodeAttribution(cached.attr, meta?.listIds || listIds), 'cache', cached.builtAt, cached.counts, cached.popup || '');
     engineInfo.loadMs = Math.round(performance.now() - t0);
     return true;
   } catch (err) {
@@ -217,7 +223,7 @@ async function fetchList(l: ListInfo, force: boolean): Promise<{ text: string; c
 }
 
 let worker: Worker | null = null;
-function compileInWorker(sources: ListSource[], resourcesJson: string): Promise<{ bytes: Uint8Array; attr: CompileResult['attribution']; counts: CompileResult['counts']; ms: number }> {
+function compileInWorker(sources: ListSource[], resourcesJson: string): Promise<{ bytes: Uint8Array; attr: CompileResult['attribution']; counts: CompileResult['counts']; popup: string; ms: number }> {
   if (!worker) worker = new Worker(browser.runtime.getURL('compiler.js'));
   const w = worker;
   return new Promise((resolve, reject) => {
@@ -262,8 +268,8 @@ export function rebuild({ force = false, refetch = false, only }: { force?: bool
       const resourcesJson = await fetch(browser.runtime.getURL('resources.json')).then((r) => r.text());
       const out = await compileInWorker(sources, resourcesJson);
       const e = FiltersEngine.deserialize(out.bytes);
-      install(e, out.attr, 'rebuilt', Date.now(), out.counts);
-      await idbSet('engine', { key: listKey(s), bytes: out.bytes, attr: encodeAttribution(out.attr), builtAt: Date.now(), counts: out.counts } satisfies CachedEngine);
+      install(e, out.attr, 'rebuilt', Date.now(), out.counts, out.popup || '');
+      await idbSet('engine', { key: listKey(s), bytes: out.bytes, attr: encodeAttribution(out.attr), builtAt: Date.now(), counts: out.counts, popup: out.popup || '' } satisfies CachedEngine);
       await idbSet('engine-meta', { listIds: out.attr.listIds });
     } catch (err) {
       engineInfo.lastError = String((err as Error).message || err);

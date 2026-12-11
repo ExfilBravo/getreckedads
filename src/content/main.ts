@@ -26,6 +26,7 @@ async function boot(): Promise<void> {
     resp = await browser.runtime.sendMessage({ type: 'cs:start', url: location.href });
   } catch { return; }
   if (!resp || !resp.active) return;
+  watchLinkPresses();
   if (resp.cosmetic) startCosmetics(resp.extended || []);
   if (resp.features.cleanLinks || resp.features.unwrapLinks) startLinkCleaning(resp.features.cleanLinks, resp.features.unwrapLinks);
   if (window === window.top) {
@@ -134,6 +135,17 @@ function startCosmetics(extended: Extended[]): void {
 }
 
 /** Run when the page is idle, but within 800 ms at the latest. */
+/** Links you press are yours: the pop-up blocker leaves them alone. */
+function watchLinkPresses(): void {
+  const note = (e: Event) => {
+    const t = e.target as Element | null;
+    const a = t && typeof t.closest === 'function' ? (t.closest('a[href], area[href]') as HTMLAnchorElement | null) : null;
+    if (a && /^https?:/.test(a.href)) browser.runtime.sendMessage({ type: 'cs:link', url: a.href }).catch(() => {});
+  };
+  addEventListener('pointerdown', note, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Enter') note(e); }, true);
+}
+
 function idle(fn: (deadline?: IdleDeadline) => void): void {
   // Call it ON window: a detached reference throws in Firefox content scripts.
   if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 800 }); else setTimeout(() => fn(), 50);

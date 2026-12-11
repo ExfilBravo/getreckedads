@@ -7,7 +7,7 @@ const ICON_OFF: string | Record<string, string> = __ICON_OFF__;
 
 export type LogKind =
   | 'block' | 'redirect' | 'clean' | 'unwrap' | 'uncloak' | 'strict'
-  | 'allow' | 'exception' | 'csp' | 'html' | 'consent' | 'sponsor' | 'ytprune' | 'ai' | 'note';
+  | 'allow' | 'exception' | 'csp' | 'html' | 'consent' | 'sponsor' | 'ytprune' | 'ai' | 'popup' | 'note';
 
 export interface LogEntry {
   t: number;

@@ -8,6 +8,7 @@ import {
   type NetworkFilter,
   type Preprocessor,
 } from '@ghostery/adblocker';
+import { popupFilterText } from '../shared/popups';
 
 export const ENGINE_CONFIG = {
   debug: false,
@@ -61,6 +62,8 @@ export interface CompileResult {
   /** Sorted filter ids and the index (into `listIds`) of the list each came from. */
   attribution: { ids: Uint32Array; lists: Uint8Array; listIds: string[] };
   counts: Record<string, { network: number; cosmetic: number; dropped: number }>;
+  /** The lists' `$popup` rules, rewritten for the pop-up engine (see shared/popups.ts). */
+  popup: string;
   ms: number;
 }
 
@@ -104,10 +107,12 @@ export function compile(sources: ListSource[], resourcesJson: string): CompileRe
   const counts: CompileResult['counts'] = {};
   const listIds = sources.map((s) => s.id);
   const seen = new Set<number>();
+  const popupLines: string[] = [];
 
   sources.forEach((src, idx) => {
     const text = src.format === 'domains' ? domainsToFilters(src.text) : src.text;
     const parsed = parseFilters(text, ENGINE_CONFIG);
+    if (src.format !== 'domains') { const p = popupFilterText(text); if (p) popupLines.push(p); }
     let dropped = 0;
     const keepCos = src.trusted
       ? parsed.cosmeticFilters
@@ -139,7 +144,7 @@ export function compile(sources: ListSource[], resourcesJson: string): CompileRe
   const lists = new Uint8Array(order.length);
   order.forEach((o, i) => { ids[i] = idList[o]; lists[i] = idSrc[o]; });
 
-  return { engine, attribution: { ids, lists, listIds }, counts, ms: Date.now() - t0 };
+  return { engine, attribution: { ids, lists, listIds }, counts, popup: popupLines.join('\n'), ms: Date.now() - t0 };
 }
 
 export function listForFilter(attr: CompileResult['attribution'], id: number): string | undefined {

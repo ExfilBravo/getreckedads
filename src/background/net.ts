@@ -9,6 +9,7 @@ import { addLog, countBlocked, resetTab, tabState, stats } from './tabs';
 import { cleanUrl, unwrapUrl, trimmedReferer, resolveCname, cachedCname, isIp } from './privacy';
 import { ensureScriptlets } from './scriptlets';
 import { maybePruneYouTube, maybeCaptureCaptions } from './youtube';
+import { checkPopup } from './popups';
 
 type Details = browser.webRequest._OnBeforeRequestDetails;
 type BlockingResponse = browser.webRequest.BlockingResponse;
@@ -59,6 +60,11 @@ function handle(d: Details): BlockingResponse | Promise<BlockingResponse> {
   const s = settings();
   const isMain = d.type === 'main_frame';
   const isFrame = isMain || d.type === 'sub_frame';
+  // Ad pop-ups and page-driven ad redirects (before the tab's state resets).
+  if (isMain && d.originUrl) {
+    const popup = checkPopup(d, engine);
+    if (popup) return popup;
+  }
   if (isMain && d.tabId >= 0) { resetTab(d.tabId, d.url); if (__TEST__) addLog({ kind: "note", tabId: d.tabId, detail: `reset for ${d.url}` }); }
 
   const topUrl = topUrlOf(d);
