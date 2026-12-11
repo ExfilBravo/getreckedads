@@ -29,8 +29,15 @@ async function call(method, p, opts) {
 }
 
 const have = await call('GET', ADDON);
-const done = (have.data.previews || []).length;
+const existing = have.data.previews || [];
+const done = existing.length;
 console.log(`previews already there: ${done}`);
+// Ones uploaded earlier without a caption get theirs now (they went up in order).
+for (let i = 0; i < existing.length && i < SHOTS.length; i++) {
+  if (existing[i].caption?.['en-US']) continue;
+  const c = await call('PATCH', `${ADDON}previews/${existing[i].id}/`, () => ({ json: { caption: { 'en-US': SHOTS[i][1] } } }));
+  console.log(`caption for existing preview ${i + 1}: ${c.status}`);
+}
 for (let i = done; i < SHOTS.length; i++) {
   const [file, caption] = SHOTS[i];
   // The image goes up as a form; the caption (a per-language object) is set after, as JSON.
