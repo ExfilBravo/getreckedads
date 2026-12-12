@@ -5,7 +5,7 @@ import { prune, YT_API } from '../shared/ytprune';
 import { addLog, tabState, stats } from './tabs';
 import { settings } from './settings-store';
 import { mergeMarks, type Marks } from '../shared/transfer';
-import { findPromos, parseCaptions } from '../shared/promo';
+import { findPromos, parseCaptions, chaptersFromDescription, type Cue, type Chapter, type PromoWindow } from '../shared/promo';
 import { sbConsent } from './sbconsent';
 
 const MAX_BODY = 8 * 1024 * 1024;
@@ -83,21 +83,46 @@ export function maybeCaptureCaptions(d: browser.webRequest._OnBeforeRequestDetai
   filter.onerror = () => { try { filter.disconnect(); } catch { /* gone */ } };
 }
 
+// The last few videos' captions and chapters, so whichever arrives second can use both.
+const cuesByVideo = new Map<string, Cue[]>();
+const chaptersByVideo = new Map<string, Chapter[]>();
+function remember<T>(m: Map<string, T>, key: string, value: T): void {
+  m.delete(key);
+  m.set(key, value);
+  if (m.size > 8) m.delete(m.keys().next().value as string);
+}
+
 /** Captions for a video arrived in a tab: find promo-sounding parts and tell the tab. */
 export function onCaptions(tabId: number, videoId: string, body: string, url?: string): void {
-  try {
-    const cues = parseCaptions(body);
-    // Always answer, even with nothing: the tab may be waiting to switch CC back off.
-    if (!cues.length) { void browser.tabs.sendMessage(tabId, { type: 'yt:promos', videoId, windows: [] }, { frameId: 0 }).catch(() => {}); return; }
-    const windows = findPromos(cues);
+  let cues: Cue[] = [];
+  try { cues = parseCaptions(body); } catch { /* unreadable captions */ }
+  if (cues.length) remember(cuesByVideo, videoId, cues);
+  // Always answer, even with nothing: the tab may be waiting to switch CC back off.
+  reportPromos(tabId, videoId, true, url);
+}
+
+/** The watch page's description: its chapters give promo parts exact edges (and name some). */
+export function onVideoInfo(tabId: number, videoId: string, description: string, length: number): void {
+  if (!/^[\w-]{11}$/.test(videoId)) return;
+  remember(chaptersByVideo, videoId, chaptersFromDescription(description.slice(0, 20000), length));
+  reportPromos(tabId, videoId, cuesByVideo.has(videoId));
+}
+
+function reportPromos(tabId: number, videoId: string, captions: boolean, url?: string): void {
+  const cues = cuesByVideo.get(videoId) || [];
+  const chapters = chaptersByVideo.get(videoId) || [];
+  let windows: PromoWindow[] = [];
+  try { windows = findPromos(cues, chapters); } catch { /* nothing to suggest */ }
+  if (captions || windows.length) {
+    const where = windows.map((w) => `${Math.round(w.start)}s-${Math.round(w.end)}s (${w.why.slice(0, 3).join(', ')})`).join('; ');
     addLog({
       kind: 'note', tabId, url,
       detail: windows.length
-        ? `captions of ${videoId} sound like a promo at ${windows.map((w) => `${Math.round(w.start)}s-${Math.round(w.end)}s (${w.why.slice(0, 3).join(', ')})`).join('; ')}`
-        : `read ${cues.length} caption lines of ${videoId}: nothing sounds like a promo`,
+        ? `${videoId} has a promo at ${where}`
+        : `read ${cues.length} caption lines${chapters.length ? ` and ${chapters.length} chapters` : ''} of ${videoId}: nothing sounds like a promo`,
     });
-    void browser.tabs.sendMessage(tabId, { type: 'yt:promos', videoId, windows }, { frameId: 0 }).catch(() => {});
-  } catch { /* unreadable captions: nothing to suggest */ }
+  }
+  void browser.tabs.sendMessage(tabId, { type: 'yt:promos', videoId, windows, captions }, { frameId: 0 }).catch(() => {});
 }
 
 // ---------------------------------------------------------------------------

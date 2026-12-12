@@ -13,7 +13,7 @@ REMOTE CONTENT: filter lists are downloaded over HTTPS as data. No remote code; 
 DATA COLLECTION (required "none", optional "browsingActivity")
 - SponsorBlock lookups send the first 4 hex chars of SHA-256(YouTube video ID) to sponsor.ajay.app (hash-prefix API). Only after the user grants the optional permission via permissions.request({data_collection:['browsingActivity']}) in a click handler (welcome page, Features page, or popup). Gate: src/background/sbconsent.ts and sponsorSegments() in src/background/youtube.ts.
 - "Share with SponsorBlock": a button the user presses to submit one segment they marked (video ID, times, category, random anonymous ID). Single user-initiated action.
-- Everything else is local: AI model, caption promo detection (reads the YouTube player's own caption download via filterResponseData, unchanged), link cleaning, stats. CNAME uncloaking uses browser.dns. "Copy to another device" puts settings in a link's #fragment the user shares.
+- Everything else is local: AI model, caption promo detection (reads the YouTube player's own caption download via filterResponseData, unchanged, plus the chapter timestamps in the description the player already has), link cleaning, stats. CNAME uncloaking uses browser.dns. "Copy to another device" puts settings in a link's #fragment the user shares.
 
 PERMISSIONS: <all_urls>, webRequest, webRequestBlocking (blocking); webNavigation, tabs (per-tab counts, badge, site switches); scripting (scriptlets before page scripts); dns (CNAME uncloaking); storage, unlimitedStorage (lists, engine cache); alarms (list updates); menus ("Hide this element").
 

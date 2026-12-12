@@ -16,6 +16,8 @@ const LABELS: Record<string, string> = {
 let cfg: Config = { autoSkip: true, sponsorBlock: true, markers: true };
 // Promo-sounding parts found in the captions, per video (they can arrive before navigation settles).
 const promosByVideo = new Map<string, Promo[]>();
+/** Videos whose captions have been read (so they aren't loaded again). */
+const captionsRead = new Set<string>();
 const lastPromoSkip = new Map<number, number>();
 let promoNo: Record<string, number[]> = {};
 let videoId = '';
@@ -411,7 +413,7 @@ function quietlyLoadCaptions(): void {
   const api = playerApi();
   if (!api || typeof api.getPlayerResponse !== 'function' || typeof api.setOption !== 'function') return;
   captionsTriedFor = videoId;
-  if (promosByVideo.has(videoId)) return; // already read them (CC is on)
+  if (captionsRead.has(videoId)) return; // already read them (CC is on)
   let tracks: Track[] = [];
   try {
     const pr = api.getPlayerResponse() as { captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: ArrayLike<{ languageCode?: string; kind?: string }> } } } | null;
@@ -434,6 +436,23 @@ function quietlyLoadCaptions(): void {
   } catch { finishQuiet(); return; }
   clearTimeout(quietTimer);
   quietTimer = setTimeout(finishQuiet, 8000);
+}
+
+/** Hands the description to the background once per video: its chapters give promo parts exact edges. */
+let infoSentFor = '';
+function sendVideoInfo(): void {
+  if (!cfg.promoHints || !videoId || infoSentFor === videoId) return;
+  const api = playerApi();
+  if (!api || typeof api.getPlayerResponse !== 'function') return;
+  let details: { videoId?: string; shortDescription?: string; lengthSeconds?: string } | undefined;
+  try { details = (api.getPlayerResponse() as { videoDetails?: typeof details } | null)?.videoDetails; } catch { return; }
+  if (!details || details.videoId !== videoId) return; // the player still holds the previous video
+  infoSentFor = videoId;
+  browser.runtime.sendMessage({
+    type: 'yt:info', videoId,
+    description: String(details.shortDescription || '').slice(0, 20000),
+    length: Number(details.lengthSeconds) || 0,
+  }).catch(() => {});
 }
 
 function finishQuiet(): void {
@@ -569,10 +588,13 @@ async function main(): Promise<void> {
   });
   if (cfg.promoHints) {
     try { promoNo = ((await browser.storage.local.get('promoNo')).promoNo as typeof promoNo) || {}; } catch { /* none */ }
-    browser.runtime.onMessage.addListener((m: { type?: string; videoId?: string; windows?: Promo[] }) => {
+    browser.runtime.onMessage.addListener((m: { type?: string; videoId?: string; windows?: Promo[]; captions?: boolean }) => {
       if (m?.type !== 'yt:promos' || !m.videoId) return;
       promosByVideo.set(m.videoId, m.windows || []);
       if (m.videoId === videoId) drawMarkers();
+      // Chapters alone can arrive first; only captions end the out-of-sight caption load.
+      if (m.captions === false) return;
+      captionsRead.add(m.videoId);
       if (quietOn) finishQuiet();
     });
   }
@@ -589,6 +611,7 @@ async function main(): Promise<void> {
     handleAds();
     ensureMarkButton();
     applyQuality();
+    sendVideoInfo();
     quietlyLoadCaptions();
     if ((segments.length || livePromos().length) && cfg.markers && !document.querySelector('.gr-sb-marker')) drawMarkers();
   }, 300);

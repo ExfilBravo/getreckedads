@@ -4,7 +4,7 @@ import { initEngine, engineInfo, getListStatus, rebuild, maybeScheduledUpdate, g
 import { initScriptlets } from './scriptlets';
 import { initCosmetics, onContentStart, onContentDom, hideNow, cosmeticsAllowed } from './cosmetics';
 import { onConsentMessage, consentWanted, consentFrameWanted, injectConsent } from './consent';
-import { sponsorSegments, noteSponsorSkip, markSegment, deleteLocalSegment, listLocalSegments, shareSegment, onCaptions, type Segment } from './youtube';
+import { sponsorSegments, noteSponsorSkip, markSegment, deleteLocalSegment, listLocalSegments, shareSegment, onCaptions, onVideoInfo, type Segment } from './youtube';
 import { loadSettings, settings, saveSettings, siteKey, siteMode, onSettings } from './settings-store';
 import { log, onLog, onBlocked, peekTab, dropTab, stats, setTabIcon, scheduleBadge, setBadgeEnabled, addLog, type LogEntry } from './tabs';
 import { CATALOG, normalizeSettings, type Settings, type SiteMode } from '../shared/settings';
@@ -248,6 +248,9 @@ browser.runtime.onMessage.addListener((m: Msg, sender) => {
     }
     case 'yt:segments':
       return sponsorSegments(String(m.videoId));
+    case 'yt:info':
+      if (sender.tab?.id !== undefined && settings().youtube.promoHints) onVideoInfo(sender.tab.id, String(m.videoId), String(m.description || ''), Number(m.length) || 0);
+      return;
     case 'cs:link':
       noteUserLink(sender.tab?.id ?? -1, String(m.url || ''));
       return;
@@ -378,6 +381,13 @@ async function testMessage(m: Msg): Promise<unknown> {
       const [t] = await browser.tabs.query({ url: String(m.urlMatch) });
       if (!t?.id) return false;
       onCaptions(t.id, String(m.videoId), String(m.body));
+      return true;
+    }
+    case 'test:info': {
+      // A description with chapters near the start (hidden test browsers can't seek far into a video).
+      const [t] = await browser.tabs.query({ url: String(m.urlMatch) });
+      if (!t?.id) return false;
+      onVideoInfo(t.id, String(m.videoId), String(m.description), Number(m.length) || 0);
       return true;
     }
     default:

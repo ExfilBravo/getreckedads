@@ -68,17 +68,17 @@ try {
   for (let i = 0; i < 20 && !promo; i++) { await sleep(500); promo = await page.evaluate(() => document.querySelectorAll('.gr-promo-marker').length); }
   check('the promo shows dashed on the progress bar', promo >= 1, `markers=${promo}`);
   const log = await ext({ type: 'log:get' });
-  const note = log.filter((e) => e.kind === 'note' && /sound like a promo/.test(e.detail || '')).pop();
+  const note = log.filter((e) => e.kind === 'note' && /has a promo at/.test(e.detail || '')).pop();
   check('the log says where and why', !!note, note?.detail || '');
   const m = /at (\d+)s-(\d+)s/.exec(note?.detail || '');
   if (m) {
     const [a, b] = [Number(m[1]), Number(m[2])];
-    check('found the read where it is (30s-58s)', a === 30 && b === 58, `${a}-${b}`);
+    check('found the read where it is (30s-62s, the "back to the game" line too)', a === 30 && b === 62, `${a}-${b}`);
     await page.evaluate((t) => { const v = document.querySelector('#movie_player video'); v.currentTime = t; v.play(); }, Math.max(0, a - 1.5));
     let t = 0;
     for (let i = 0; i < 20; i++) { await sleep(400); t = await page.evaluate(() => { const v = document.querySelector('#movie_player video'); if (v.paused) v.play(); return v.currentTime; }); if (t >= b - 0.5) break; }
     const said = await page.evaluate(() => document.querySelector('#movie_player')?.innerText.match(/Skipped a [^\n]*/)?.[0] || '');
-    check('skips it automatically, no question asked', t >= b - 0.5 && /Skipped a sponsor read \(28s\)/.test(said), `t=${t.toFixed(1)} "${said}"`);
+    check('skips it automatically, no question asked', t >= b - 0.5 && /Skipped a sponsor read \(32s\)/.test(said), `t=${t.toFixed(1)} "${said}"`);
     await page.screenshot({ path: path.join(out, 'yt-promo-auto.png') });
     const undone = await page.evaluate(() => { const u = [...document.querySelectorAll('#movie_player button')].find((x) => x.textContent === 'Undo'); u?.click(); return !!u; });
     await sleep(2500);
