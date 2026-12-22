@@ -12,7 +12,6 @@ interface Dash {
   engine: { source: string; builtAt: number; loadMs: number; updating: boolean; lastUpdate: number; lastError: string };
   stats: { blocked: number; cleaned: number; sponsorSeconds: number; consent: number; ytPruned: number; ai?: number; since: number };
   version: string;
-  sbConsent?: boolean;
 }
 interface LogEntry { t: number; kind: string; type?: string; url?: string; filter?: string; list?: string; detail?: string; tabId: number; page?: string }
 
@@ -160,7 +159,6 @@ function viewFeatures(): string {
     ${settingRow('f-ytprune', 'Remove ads from YouTube’s data', 'Deletes ad slots from the video and feed data before the player sees them.', s.youtube.prune)}
     ${settingRow('f-ytskip', 'Auto-skip any ad that gets through', 'Mutes it, clicks Skip, or jumps to its end.', s.youtube.autoSkip)}
     ${settingRow('f-sb', 'SponsorBlock', 'Skips in-video sponsor reads and the like, using community data from sponsor.ajay.app. Only the first 4 characters of a hash of the video ID are sent, so the server can’t tell what you’re watching.', s.youtube.sponsorBlock)}
-    ${s.youtube.sponsorBlock && !d.sbConsent ? '<div class="row"><div class="grow"><div class="t">SponsorBlock lookups are waiting for your OK</div><div class="d">Firefox asks once before ${NAME} sends those 4 characters. Your own ✂ marks and promos found in captions work either way.</div></div><button class="primary" id="sbOn">Turn on</button></div>' : ''}
     <div class="cats">${SB_CATEGORIES.map(([id, label]) => `<label><input type="checkbox" data-sb="${id}" ${s.youtube.sbCategories.includes(id) ? 'checked' : ''}><span class="sw" style="background:${SBC[id]}"></span>${label}</label>`).join('')}</div>
     ${settingRow('f-sbmarkers', 'Show skippable parts on the progress bar', '', s.youtube.sbMarkers)}
     ${settingRow('f-promo', 'Skip promos SponsorBlock missed', 'Reads the video’s captions (loading them out of sight if CC is off, then putting CC back as it was) and skips parts that clearly sound like a sponsor read or self-promo. They show dashed on the progress bar. If it gets one wrong, Undo jumps back and it won’t skip that part again. Nothing is sent anywhere.', s.youtube.promoHints)}
@@ -327,24 +325,13 @@ function viewAbout(): string {
   <div class="d">Built on Ghostery’s open-source filter engine (MPL-2.0) and DuckDuckGo’s autoconsent (MPL-2.0). Page fixes come from uBlock Origin’s scriptlets (GPLv3). Filter lists belong to their authors: uBlock Origin, EasyList, AdGuard, Peter Lowe, malware-filter. SponsorBlock data by sponsor.ajay.app (CC BY-NC-SA 4.0).</div></div></div></div>`;
 }
 
-/** Firefox's own data-consent prompt for SponsorBlock lookups. Must run from a click. */
-async function askSbConsent(): Promise<void> {
-  let ok = false;
-  try { ok = await browser.permissions.request({ data_collection: ['browsingActivity'] } as unknown as browser.permissions.Permissions); } catch { ok = false; }
-  toast(ok ? 'SponsorBlock skipping is on' : 'Left off. You can turn it on any time in Features.');
-  await render();
-}
-
 function viewWelcome(): string {
-  const on = !!d.sbConsent;
   return `<h1>You’re set</h1>
-  <p class="lead">${NAME} is already blocking ads and trackers, rejecting cookie banners, cleaning tracking tags off links, and skipping promos it finds in YouTube captions. There’s nothing to set up.</p>
+  <p class="lead">${NAME} is already blocking ads and trackers, rejecting cookie banners, cleaning tracking tags off links, and skipping sponsor reads and promos on YouTube. There’s nothing to set up.</p>
   <div class="card welcome">
-    <h2 style="margin-top:0">Skip sponsor reads on YouTube</h2>
-    <p>SponsorBlock is a community-made list of sponsor reads, intros and “like and subscribe” bits in millions of videos. To look a video up, ${NAME} sends SponsorBlock the first 4 characters of a scrambled (hashed) version of the video’s ID. Thousands of videos share those 4 characters, so SponsorBlock can’t tell what you’re watching, and nothing else about you is sent. Firefox counts this as browsing activity, so it asks you first.</p>
-    ${on
-      ? '<p class="ok"><b>SponsorBlock skipping is on.</b></p>'
-      : '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="primary" id="sbOn">Turn on SponsorBlock skipping</button><a href="#overview">Not now</a></div>'}
+    <h2 style="margin-top:0">Sponsor reads on YouTube get skipped</h2>
+    <p>SponsorBlock is a community-made list of sponsor reads, intros and “like and subscribe” bits in millions of videos. To look a video up, ${NAME} sends SponsorBlock the first 4 characters of a scrambled (hashed) version of the video’s ID. Thousands of videos share those 4 characters, so SponsorBlock can’t tell what you’re watching, and nothing else about you is sent. Firefox counts this as browsing activity, which is why it listed it when you added ${NAME}.</p>
+    ${settingRow('w-sb', 'SponsorBlock skipping', 'Turn it off and nothing goes to SponsorBlock. Your own ✂ marks and promos found in captions still work.', d.settings.youtube.sponsorBlock)}
     <p class="d" style="margin-top:12px">You can change this any time under Features.</p>
   </div>
   <h2>Good to know</h2>
@@ -420,7 +407,6 @@ async function render(): Promise<void> {
   document.getElementById('ver')!.textContent = `v${d.version}`;
   wire();
   void wireTransfer();
-  on('sbOn', 'click', () => { void askSbConsent(); });
   if (tab === 'log') await fillLog();
   else if (logPort) { logPort.disconnect(); logPort = null; }
 }
@@ -501,6 +487,7 @@ function wire(): void {
   bindSwitch('f-ytprune', (s, v) => { s.youtube.prune = v; });
   bindSwitch('f-ytskip', (s, v) => { s.youtube.autoSkip = v; });
   bindSwitch('f-sb', (s, v) => { s.youtube.sponsorBlock = v; });
+  bindSwitch('w-sb', (s, v) => { s.youtube.sponsorBlock = v; });
   bindSwitch('f-sbmarkers', (s, v) => { s.youtube.sbMarkers = v; });
   bindSwitch('f-promo', (s, v) => { s.youtube.promoHints = v; });
   bindSwitch('f-shorts', (s, v) => { s.youtube.hideShorts = v; });

@@ -16,7 +16,7 @@ const DATA = ${JSON.stringify(captured)};
 window.browser = {
   runtime: {
     sendMessage: async (m) => {
-      const map = { 'popup:state': DATA.popup, 'dash:get': DATA.dash, 'log:get': DATA.log, 'stats:week': DATA.week, 'sync:make': DATA.xfer, 'yt:local': DATA.local, 'ai:feedbackCount': 3, 'sb:consent': DATA.dash.sbConsent };
+      const map = { 'popup:state': DATA.popup, 'dash:get': DATA.dash, 'log:get': DATA.log, 'stats:week': DATA.week, 'sync:make': DATA.xfer, 'yt:local': DATA.local, 'ai:feedbackCount': 3 };
       return m.type in map ? map[m.type] : true;
     },
     getURL: (p) => '/ui/' + p,
@@ -90,9 +90,7 @@ try {
   await shot(`/frame?c=${encodeURIComponent('Ads and trackers, wrecked')}&s=${encodeURIComponent('See what got blocked on every site. One click switches a site off or fixes a broken page, and “Hide an element” removes anything else.')}`, '1-popup');
   await shot('/ui/dashboard.html#overview', '2-overview');
   await shot('/ui/dashboard.html#features', '3-youtube', () => { document.querySelector('.content')?.scrollTo?.(0, 0); const h = [...document.querySelectorAll('h2')].find((x) => x.textContent === 'YouTube'); h?.scrollIntoView({ block: 'start' }); });
-  captured.dash.sbConsent = false;
   await shot('/ui/dashboard.html#welcome', '4-welcome');
-  captured.dash.sbConsent = true;
   await shot('/ui/dashboard.html#about', '5-devices', () => document.getElementById('xferMake')?.click());
   await shot('/ui/dashboard.html#log', '6-log');
 } finally {

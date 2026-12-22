@@ -6,7 +6,6 @@ import { addLog, tabState, stats } from './tabs';
 import { settings } from './settings-store';
 import { mergeMarks, type Marks } from '../shared/transfer';
 import { findPromos, parseCaptions, chaptersFromDescription, type Cue, type Chapter, type PromoWindow } from '../shared/promo';
-import { sbConsent } from './sbconsent';
 
 const MAX_BODY = 8 * 1024 * 1024;
 
@@ -139,8 +138,6 @@ async function sha256hex(s: string): Promise<string> {
 export async function sponsorSegments(videoId: string): Promise<Segment[]> {
   const s = settings();
   if (!s.youtube.sponsorBlock || !/^[\w-]{11}$/.test(videoId)) return [];
-  // Community lookups wait for your yes (Firefox's data-consent prompt); your own marks don't.
-  if (!sbConsent()) return mergeLocal(videoId, []);
   const cats = s.youtube.sbCategories;
   const key = `${videoId}|${cats.join(',')}`;
   const hit = sbCache.get(key);

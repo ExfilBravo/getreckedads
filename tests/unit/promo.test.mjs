@@ -107,6 +107,28 @@ test('finds a giveaway-club pitch and a sale on our own program', () => {
   assert.ok(w[1].end >= 324 && w[1].end <= 327, JSON.stringify(w[1]));
 });
 
+// Shaped like the end plug that slipped through on a cooking channel (YHjkPU4PM6k):
+// a discount at the creators' own places, with no sponsor, code or website named.
+test('finds a creator giving viewers a discount at their own shop, even at the very end', () => {
+  const cues = [...filler(0, 40), ...script(160, [
+    'thanks for cooking along with us all year, we want to give back to you. so,',
+    "we're giving you 15% off at all three of our kitchens. all you have to do is",
+    'go to our shop and click the link here.',
+  ])];
+  const w = findPromos(cues);
+  assert.equal(w.length, 1, JSON.stringify(w));
+  assert.equal(w[0].category, 'selfpromo');
+  assert.equal(w[0].start, 158);
+  assert.equal(w[0].end, 172);
+  assert.ok(w[0].why.includes('our own discount'), w[0].why.join(', '));
+});
+
+test('talk about giving and offering is not a discount pitch', () => {
+  const cues = [...filler(0, 20), ...script(80, ["we're giving it 10% more heat this time, and I'm offering you a tip"]), ...filler(84, 10),
+    ...script(124, ['they gave back to the community, it was 30% off at the market']), ...filler(128, 30)];
+  assert.deepEqual(findPromos(cues), []);
+});
+
 test('everyday talk about sales and giving things away is not a promo', () => {
   const cues = [...filler(0, 20), ...script(80, ['yes, a fire sale. now what about the bridge']), ...filler(84, 10),
     ...script(124, ["I don't want to give away the ending, but this pedal was 20% off"]), ...filler(128, 30)];

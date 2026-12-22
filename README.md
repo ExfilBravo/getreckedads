@@ -18,11 +18,11 @@ Page fixes (uBlock's "scriptlets") run in the page's own context **before any pa
 
 Get it from Mozilla's add-on site: **https://addons.mozilla.org/firefox/addon/getreckedads/** (Firefox on desktop and Android, version 140 or later). Mozilla reviews every version and updates arrive by themselves.
 
-On first start it opens a short welcome page. Blocking, cookie banners, link cleaning and caption-based promo skipping work straight away. SponsorBlock lookups wait for one tap ("Turn on SponsorBlock skipping"), because they send SponsorBlock a 4-character hash prefix of the video ID and Firefox asks before an add-on sends anything.
+On first start it opens a short welcome page. Blocking, cookie banners, link cleaning, SponsorBlock and caption-based promo skipping all work straight away. SponsorBlock lookups send SponsorBlock a 4-character hash prefix of the video ID, so Firefox lists them as browsing activity when you add GetReckedAds; the SponsorBlock switch (welcome page or Features) turns them off.
 
 ## Privacy
 
-Nothing about you or your browsing is collected. Everything runs on your device, with one optional exception: after you turn on SponsorBlock skipping, the first 4 characters of a hash of each YouTube video's ID go to sponsor.ajay.app to fetch skip times. Thousands of videos share those 4 characters, so SponsorBlock can't tell what you watch. "Share with SponsorBlock" sends one segment you marked, only when you press it. Filter lists are downloaded as data from their publishers. Details: [privacy policy](https://exfilbravo.github.io/getreckedads-updates/privacy.html).
+Nothing about you or your browsing is collected. Everything runs on your device, with one exception you can switch off: for SponsorBlock skipping, the first 4 characters of a hash of each YouTube video's ID go to sponsor.ajay.app to fetch skip times. Thousands of videos share those 4 characters, so SponsorBlock can't tell what you watch. "Share with SponsorBlock" sends one segment you marked, only when you press it. Filter lists are downloaded as data from their publishers. Details: [privacy policy](https://exfilbravo.github.io/getreckedads-updates/privacy.html).
 
 ## Build from source
 

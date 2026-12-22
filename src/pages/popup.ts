@@ -77,19 +77,10 @@ function render(): void {
   $('hostsBox').hidden = st.topHosts.length === 0;
 
   void fillWeek();
-  void fillSbAsk();
   const e = st.engine;
   $('foot').textContent = e.updating ? 'Updating filter lists…'
     : e.lastError ? `List update problem: ${e.lastError}`
       : `Filter lists from ${fmtAgo(Math.max(e.builtAt, e.lastUpdate))}`;
-}
-
-/** On YouTube, while SponsorBlock lookups wait for the OK: one button that asks Firefox. */
-async function fillSbAsk(): Promise<void> {
-  const b = $('sbAsk') as HTMLButtonElement;
-  const yt = /(^|\.)youtube\.com$/.test(st.hostname || '');
-  const ok = yt ? Boolean(await browser.runtime.sendMessage({ type: 'sb:consent' }).catch(() => true)) : true;
-  b.hidden = ok;
 }
 
 /** One line: what got wrecked in the last 7 days; opens the weekly card. */
@@ -143,12 +134,6 @@ $('pick').addEventListener('click', async () => {
 $('logBtn').addEventListener('click', async () => {
   await browser.tabs.create({ url: browser.runtime.getURL(`dashboard.html#log${tab?.id !== undefined ? `:${tab.id}` : ''}`) });
   window.close();
-});
-$('sbAsk').addEventListener('click', async () => {
-  let ok = false;
-  try { ok = await browser.permissions.request({ data_collection: ['browsingActivity'] } as unknown as browser.permissions.Permissions); } catch { ok = false; }
-  ($('sbAsk') as HTMLButtonElement).hidden = ok;
-  if (ok && tab?.id !== undefined) await browser.tabs.reload(tab.id);
 });
 $('weekLine').addEventListener('click', async () => { await browser.tabs.create({ url: browser.runtime.getURL('dashboard.html#overview') }); window.close(); });
 $('dash').addEventListener('click', async () => { await browser.runtime.openOptionsPage(); window.close(); });

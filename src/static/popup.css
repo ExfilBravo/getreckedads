@@ -42,4 +42,3 @@ button.icon { padding: 6px; display: inline-grid; place-items: center; border-co
 .savelog { width: 100%; font-size: 12px; padding: 6px 10px; margin-top: -4px; color: var(--muted); }
 .weekline { display: block; width: 100%; text-align: left; font-size: 12px; margin-top: 8px; color: var(--muted); }
 .weekline:hover { color: var(--text); }
-.sbask { display: block; width: 100%; margin-top: 8px; font-size: 12.5px; border: 1px solid var(--accent); color: var(--text); }

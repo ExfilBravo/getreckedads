@@ -12,7 +12,7 @@ const SHOTS = [
   ['amo-1-popup.png', 'See what got blocked on every site, switch a site off, fix a broken page or hide anything.'],
   ['amo-2-overview.png', 'A weekly summary of what got wrecked: the worst trackers and the sites with the most junk.'],
   ['amo-3-youtube.png', 'YouTube: ads removed, SponsorBlock built in, promos found in captions skipped, Shorts and end cards hidden if you like.'],
-  ['amo-4-welcome.png', 'Works straight away. SponsorBlock lookups wait for one tap, because Firefox asks before an add-on sends anything.'],
+  ['amo-4-welcome.png', 'Works straight away, SponsorBlock included. One switch turns SponsorBlock off.'],
   ['amo-5-devices.png', 'Copy your setup between phone and computer with a link or QR code. No account.'],
   ['amo-6-log.png', 'A plain-English log names the rule and list behind every block.'],
 ];

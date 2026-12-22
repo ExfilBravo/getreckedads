@@ -10,11 +10,11 @@ GENERATED / DATA FILES
 
 REMOTE CONTENT: filter lists are downloaded over HTTPS as data. No remote code; scriptlets come only from bundled files.
 
-DATA COLLECTION (required "none", optional "browsingActivity")
-- SponsorBlock lookups send the first 4 hex chars of SHA-256(YouTube video ID) to sponsor.ajay.app (hash-prefix API). Only after the user grants the optional permission via permissions.request({data_collection:['browsingActivity']}) in a click handler (welcome page, Features page, or popup). Gate: src/background/sbconsent.ts and sponsorSegments() in src/background/youtube.ts.
+DATA COLLECTION (required "browsingActivity")
+- SponsorBlock lookups send the first 4 hex chars of SHA-256(YouTube video ID) to sponsor.ajay.app (hash-prefix API). SponsorBlock is a headline feature (named in the listing), so browsingActivity is required and the install prompt is the consent. The user can switch lookups off any time (welcome page and Features page); then nothing is sent. Code: sponsorSegments() in src/background/youtube.ts.
 - "Share with SponsorBlock": a button the user presses to submit one segment they marked (video ID, times, category, random anonymous ID). Single user-initiated action.
 - Everything else is local: AI model, caption promo detection (reads the YouTube player's own caption download via filterResponseData, unchanged, plus the chapter timestamps in the description the player already has), link cleaning, stats. CNAME uncloaking uses browser.dns. "Copy to another device" puts settings in a link's #fragment the user shares.
 
 PERMISSIONS: <all_urls>, webRequest, webRequestBlocking (blocking); webNavigation, tabs (per-tab counts, badge, site switches); scripting (scriptlets before page scripts); dns (CNAME uncloaking); storage, unlimitedStorage (lists, engine cache); alarms (list updates); menus ("Hide this element").
 
-TRY IT: open a news site (ads blocked, badge counts). On YouTube, press "Turn on SponsorBlock skipping" on the welcome page; sponsor segments are then skipped with an Undo toast. Toolbar popup > "Hide an element" opens the picker.
+TRY IT: open a news site (ads blocked, badge counts). On YouTube, sponsor segments are skipped with an Undo toast. Toolbar popup > "Hide an element" opens the picker.

@@ -11,7 +11,7 @@ import { CATALOG, normalizeSettings, type Settings, type SiteMode } from '../sha
 import { idbGet, idbSet } from './store';
 import { initHistory, noteBlocked, rollHistory, weekSummary } from './history';
 import { initPopups, noteUserLink, matchPopup } from './popups';
-import { initSbConsent, sbConsent, setTestSbConsent, welcomeOnInstall } from './sbconsent';
+import { welcomeOnInstall } from './welcome';
 import { makeTransfer, offerTransfer, transferPreview, applyTransfer, cancelTransfer } from './transfer';
 
 void topUrlOf;
@@ -47,7 +47,6 @@ async function start(): Promise<void> {
   const { stats: saved } = await browser.storage.local.get('stats');
   if (saved && typeof saved === 'object') Object.assign(stats, saved, { dirty: false });
   await initHistory();
-  await initSbConsent();
   initPopups();
   onBlocked(noteBlocked);
   setBadgeEnabled(settings().badgeCount);
@@ -243,7 +242,6 @@ browser.runtime.onMessage.addListener((m: Msg, sender) => {
         autoSkip: on && s.youtube.autoSkip, sponsorBlock: on && s.youtube.sponsorBlock, markers: s.youtube.sbMarkers,
         promoHints: on && s.youtube.promoHints, hideShorts: on && s.youtube.hideShorts, hideEndCards: on && s.youtube.hideEndCards,
         quality: on ? s.youtube.quality : 'auto',
-        sbConsent: sbConsent(),
       });
     }
     case 'yt:segments':
@@ -318,7 +316,7 @@ browser.runtime.onMessage.addListener((m: Msg, sender) => {
       }).then(() => true);
     }
     case 'dash:get':
-      return Promise.resolve({ settings: settings(), sbConsent: sbConsent(), catalog: CATALOG, lists: getListStatus(), engine: { ...engineInfo }, stats: { ...stats }, version: browser.runtime.getManifest().version });
+      return Promise.resolve({ settings: settings(), catalog: CATALOG, lists: getListStatus(), engine: { ...engineInfo }, stats: { ...stats }, version: browser.runtime.getManifest().version });
     case 'dash:save':
       return saveSettings((s) => { Object.assign(s, normalizeSettings(m.settings) as Settings); }).then(() => true);
     case 'lists:update':
@@ -335,8 +333,6 @@ browser.runtime.onMessage.addListener((m: Msg, sender) => {
       allowOnce(url);
       return Promise.resolve(true);
     }
-    case 'sb:consent':
-      return Promise.resolve(sbConsent());
     case 'sb:welcome':
       return browser.tabs.create({ url: browser.runtime.getURL('dashboard.html#welcome') }).then(() => true);
     case 'stats:week':
@@ -368,13 +364,12 @@ async function testMessage(m: Msg): Promise<unknown> {
       const t = await browser.tabs.get(Number(m.tabId));
       return popupState(Number(m.tabId), t.url || '');
     }
+    case 'test:perms':
+      return browser.permissions.getAll();
     case 'test:popupMatch': {
       const f = matchPopup(getEngine(), String(m.url), String(m.opener));
       return f ? f.toString() : null;
     }
-    case 'test:sbConsent':
-      setTestSbConsent(m.on === null ? null : Boolean(m.on));
-      return true;
     case 'test:captions': {
       // Feeds a caption file through the same path as one captured from the player
       // (hidden test browsers get empty captions from YouTube).

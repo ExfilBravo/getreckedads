@@ -30,6 +30,9 @@ const SIGNS: [RegExp, number, PromoCategory | null, string][] = [
   [/\bpatreon\b|\bpatrons?\b/, 4, 'selfpromo', 'Patreon'],
   [/\b(my|our) ((new|own|online|flagship|signature|latest|official|premium|full|free|brand new) ){0,2}(merch|store|shop|course|courses|program|programme|book|album|app|newsletter|masterclass|tour|academy|membership|coaching|mentorship|workshop|bootcamp|presets?|sample packs?)\b/, 3, 'selfpromo', 'our own product'],
   [/\bmerch\b/, 2, 'selfpromo', 'merch'],
+  // The creator offering their own discount ("we're giving you 10% off"); a sponsor's offer is "they're giving".
+  [/\b(we'?re|we are|i'?m|i am) (giving|offering) (you |you guys |you all |all of you |everyone |our viewers |my viewers )?(a |an )?(\d{1,2} ?(%|percent)|(special )?discount\b)/, 4, 'selfpromo', 'our own discount'],
+  [/\b(want(ed)?|like|love) to give (something )?back to (you|you guys|you all|everyone|our (viewers|community|audience|fans)|the community)\b/, 2, 'selfpromo', 'give back'],
   [/\bgiveaways?\b|\bwe give away\b/, 3, 'selfpromo', 'giveaway'],
   [/\bfree to join\b|\bjoin (the|our|my) ([a-z]+ ){0,3}(club|community|discord|newsletter|mailing list)\b/, 3, 'selfpromo', 'join our club'],
   // The creator stepping out of the video for a pitch.
