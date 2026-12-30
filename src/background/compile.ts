@@ -9,6 +9,10 @@ import {
   type Preprocessor,
 } from '@ghostery/adblocker';
 import { popupFilterText } from '../shared/popups';
+import { tidyListText } from '../shared/listtext';
+
+/** Raise when compiling changes, so engines saved by an older version are rebuilt. */
+export const COMPILER_VERSION = 2;
 
 export const ENGINE_CONFIG = {
   debug: false,
@@ -110,7 +114,7 @@ export function compile(sources: ListSource[], resourcesJson: string): CompileRe
   const popupLines: string[] = [];
 
   sources.forEach((src, idx) => {
-    const text = src.format === 'domains' ? domainsToFilters(src.text) : src.text;
+    const text = src.format === 'domains' ? domainsToFilters(src.text) : tidyListText(src.text, firefoxEnv());
     const parsed = parseFilters(text, ENGINE_CONFIG);
     if (src.format !== 'domains') { const p = popupFilterText(text); if (p) popupLines.push(p); }
     let dropped = 0;

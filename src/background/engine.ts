@@ -2,7 +2,8 @@
 // filter lists fresh, rebuilds off the main thread, and layers "My filters"
 // on top without a rebuild.
 import { FiltersEngine, parseFilters, type NetworkFilter, type CosmeticFilter } from '@ghostery/adblocker';
-import { ENGINE_CONFIG, firefoxEnv, listForFilter, type CompileResult, type ListSource } from './compile';
+import { tidyListText } from '../shared/listtext';
+import { COMPILER_VERSION, ENGINE_CONFIG, firefoxEnv, listForFilter, type CompileResult, type ListSource } from './compile';
 import { idbGet, idbSet } from './store';
 import { CATALOG, type ListInfo, type Settings } from '../shared/settings';
 import { settings, onSettings } from './settings-store';
@@ -19,7 +20,7 @@ export interface ListStatus {
   cosmetic?: number;
 }
 interface StoredList { text: string; etag?: string; lastModified?: string; fetchedAt: number; checkedAt: number }
-interface CachedEngine { key: string; bytes: Uint8Array; attr: Uint8Array; builtAt: number; counts: CompileResult['counts']; popup?: string }
+interface CachedEngine { compiler?: number; key: string; bytes: Uint8Array; attr: Uint8Array; builtAt: number; counts: CompileResult['counts']; popup?: string }
 
 export type EngineSource = 'none' | 'bundled' | 'cache' | 'rebuilt';
 
@@ -98,7 +99,7 @@ function install(e: FiltersEngine, attr: CompileResult['attribution'], source: E
 /** "My filters" go straight into the live engine; no rebuild needed. */
 export function applyCustomFilters(text: string): void {
   if (!engine || text === customTextApplied) return;
-  const parsed = parseFilters(text, ENGINE_CONFIG);
+  const parsed = parseFilters(tidyListText(text, firefoxEnv()), ENGINE_CONFIG);
   const net = parsed.networkFilters as NetworkFilter[];
   const cos = parsed.cosmeticFilters as CosmeticFilter[];
   engine.update(
@@ -136,9 +137,13 @@ async function loadBundled(): Promise<boolean> {
   return true;
 }
 
+/** An engine saved by an older version of the compiler may hold rules it read wrongly. */
+let cacheOutdated = false;
+
 async function loadCached(key: string): Promise<boolean> {
   const t0 = performance.now();
   const cached = await idbGet<CachedEngine>('engine');
+  if (cached && cached.compiler !== COMPILER_VERSION) { cacheOutdated = true; return false; }
   // A cache from before pop-up rules existed is rebuilt once, so pop-ups get blocked too.
   if (!cached || cached.key !== key || typeof cached.popup !== 'string') return false;
   try {
@@ -167,6 +172,9 @@ export async function initEngine(): Promise<void> {
     // Non-default list set and no cache: start from the bundle so pages are
     // protected immediately, then rebuild with the chosen lists.
     await loadBundled().catch(() => {});
+    void rebuild({ force: true });
+  } else if (cacheOutdated) {
+    // Running on the bundled lists: recompile the newer downloaded ones.
     void rebuild({ force: true });
   }
   resolveReady();
@@ -269,7 +277,7 @@ export function rebuild({ force = false, refetch = false, only }: { force?: bool
       const out = await compileInWorker(sources, resourcesJson);
       const e = FiltersEngine.deserialize(out.bytes);
       install(e, out.attr, 'rebuilt', Date.now(), out.counts, out.popup || '');
-      await idbSet('engine', { key: listKey(s), bytes: out.bytes, attr: encodeAttribution(out.attr), builtAt: Date.now(), counts: out.counts, popup: out.popup || '' } satisfies CachedEngine);
+      await idbSet('engine', { compiler: COMPILER_VERSION, key: listKey(s), bytes: out.bytes, attr: encodeAttribution(out.attr), builtAt: Date.now(), counts: out.counts, popup: out.popup || '' } satisfies CachedEngine);
       await idbSet('engine-meta', { listIds: out.attr.listIds });
     } catch (err) {
       engineInfo.lastError = String((err as Error).message || err);

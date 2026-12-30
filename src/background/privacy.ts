@@ -35,7 +35,7 @@ export async function resolveCname(hostname: string): Promise<string | null> {
   if (hit !== undefined) return hit;
   let cname: string | null = null;
   try {
-    if (!browser.dns?.resolve) return null; // not available on Firefox for Android
+    if (!browser.dns?.resolve) return null;
     const rec = await browser.dns.resolve(hostname, ['canonical_name']);
     const c = (rec.canonicalName || '').replace(/\.$/, '');
     if (c && c !== hostname && (getDomain(c) || c) !== (getDomain(hostname) || hostname)) cname = c;

@@ -3,6 +3,7 @@
 import { Request } from '@ghostery/adblocker';
 import { filterRequestHTML, updateResponseHeadersWithCSP } from '@ghostery/adblocker-webextension';
 import { getDomain } from 'tldts-experimental';
+import { mayBlockPage } from '../shared/pagerule';
 import { engineReady, getEngine, filterSource } from './engine';
 import { settings, siteMode } from './settings-store';
 import { addLog, countBlocked, resetTab, tabState, stats } from './tabs';
@@ -87,14 +88,19 @@ function handle(d: Details): BlockingResponse | Promise<BlockingResponse> {
   if (!req.isSupported) return {};
   const res = engine.match(req);
 
-  if (res.match) {
+  const pageRule = isMain && res.match ? [...engine.matchAll(req)].find(mayBlockPage) : undefined;
+  if (isMain ? pageRule : res.match) {
     if (isMain) {
       const bypass = strictBypass.get(d.url);
       if (bypass && bypass > Date.now()) return {};
-      addLog({ kind: 'strict', tabId: d.tabId, type: d.type, url: d.url, ...describe(res.filter) });
+      addLog({ kind: 'strict', tabId: d.tabId, type: d.type, url: d.url, ...describe(pageRule) });
       countBlocked(d.tabId, d.url);
-      const page = browser.runtime.getURL(`blocked.html#${encodeURIComponent(JSON.stringify({ url: d.url, ...describe(res.filter) }))}`);
-      return { redirectUrl: page };
+      const page = browser.runtime.getURL(`blocked.html#${encodeURIComponent(JSON.stringify({ url: d.url, ...describe(pageRule) }))}`);
+      // Firefox refuses to redirect a page to an extension page that websites can't
+      // open themselves (the tab stays blank), so stop the load and send the tab
+      // there. No `loadReplace`: with it, Firefox for Android loads the site anyway.
+      if (d.tabId >= 0) void browser.tabs.update(d.tabId, { url: page }).catch((e) => console.warn('blocked page', e));
+      return { cancel: true };
     }
     if (res.redirect) {
       addLog({ kind: 'redirect', tabId: d.tabId, type: d.type, url: d.url, detail: res.redirect.filename, ...describe(res.filter) });
