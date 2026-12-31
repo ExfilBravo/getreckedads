@@ -101,7 +101,7 @@ const add = (ext, key, ms) => {
   const file = key.split(' @ ')[1] || '?';
   byExt[ext].file[file] = (byExt[ext].file[file] || 0) + ms;
 };
-const uuidToName = Object.fromEntries(Object.entries(UUIDS).map(([id, u]) => [u, id === OURS_ID ? 'GetReckedAds' : 'uBlock Origin']));
+const uuidToName = Object.fromEntries(Object.entries(UUIDS).map(([id, u]) => [u, id === OURS_ID ? 'GetWreckedAds' : 'uBlock Origin']));
 function visit(p) {
   for (const t of p.threads || []) {
     const s = t.samples; const st = t.stackTable; const ft = t.frameTable; const strs = t.stringTable;

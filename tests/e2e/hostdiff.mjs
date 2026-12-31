@@ -1,4 +1,4 @@
-// Which third-party hosts load under uBO vs GetReckedAds on one site.
+// Which third-party hosts load under uBO vs GetWreckedAds on one site.
 import path from 'node:path';
 import { start, serve, waitForEngine, sleep } from './harness.mjs';
 import { launch } from './firefox.mjs';

@@ -1,4 +1,4 @@
-# Building GetReckedAds
+# Building GetWreckedAds
 
 These steps reproduce the submitted add-on exactly. The build is deterministic:
 the same sources give byte-identical files.

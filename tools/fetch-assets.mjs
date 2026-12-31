@@ -10,7 +10,7 @@ const outDir = path.join(root, 'assets/lists');
 fs.mkdirSync(outDir, { recursive: true });
 
 async function get(url) {
-  const res = await fetch(url, { headers: { 'user-agent': 'GetReckedAds-build' } });
+  const res = await fetch(url, { headers: { 'user-agent': 'GetWreckedAds-build' } });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.text();
 }

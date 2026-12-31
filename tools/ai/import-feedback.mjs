@@ -15,7 +15,7 @@ const have = new Set(fs.existsSync(outFile) ? fs.readFileSync(outFile, 'utf8').s
 let added = 0, dup = 0;
 for (const file of process.argv.slice(2)) {
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (data.format !== 'getreckedads-log-1') { console.warn(`skip ${file}: not a GetReckedAds log`); continue; }
+  if (data.format !== 'getreckedads-log-1') { console.warn(`skip ${file}: not a GetWreckedAds log`); continue; }
   for (const r of data.aiFeedback || []) {
     const key = keyOf(r);
     if (have.has(key)) { dup++; continue; }

@@ -140,7 +140,7 @@ $('dash').addEventListener('click', async () => { await browser.runtime.openOpti
 
 document.getElementById('saveLog')?.addEventListener('click', async () => {
   const data = await browser.runtime.sendMessage({ type: 'log:export', tabId: tab?.id });
-  downloadJson(data, `getreckedads-log-${st.hostname || 'page'}-${stamp()}.json`);
+  downloadJson(data, `getwreckedads-log-${st.hostname || 'page'}-${stamp()}.json`);
   const b = document.getElementById('saveLog');
   if (b) b.textContent = 'Saved to Downloads';
 });

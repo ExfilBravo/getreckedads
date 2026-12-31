@@ -1,4 +1,4 @@
-// Side-by-side: no blocker vs uBlock Origin vs GetReckedAds on real sites.
+// Side-by-side: no blocker vs uBlock Origin vs GetWreckedAds on real sites.
 // Same hidden Firefox build, fresh throwaway profile per configuration.
 import path from 'node:path';
 import fs from 'node:fs';

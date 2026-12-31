@@ -1,11 +1,11 @@
-# GetReckedAds
+# GetWreckedAds
 
 A Firefox content blocker. It blocks ads and trackers about as well as uBlock Origin, using the same filter lists and Ghostery's open-source filter engine, and adds things uBlock leaves out:
 
 | | |
 |---|---|
 | **YouTube** | Removes ads from YouTube's data before the player sees it (network-level and in-page). Auto-skips anything that gets through. Built-in **SponsorBlock** with progress-bar markers and an Undo toast. Only a 4-character hash prefix of the video ID is ever sent. A **✂ button** (desktop and phone; `;` on desktop) marks a sponsor read or self-promo SponsorBlock doesn't know, skipped from then on and shareable. **Promos SponsorBlock doesn't know are found in the captions and chapters and skipped automatically** (captions are loaded out of sight when CC is off, then CC is put back as it was; a promo that fills a chapter is skipped to the chapter's exact edges, and chapters named like a sponsor, ad or giveaway are skipped even without captions); Undo jumps back and remembers. Optional: hide Shorts, hide end-screen cards, preferred video quality. |
-| **Annoyances** | Rejects cookie banners automatically (DuckDuckGo's autoconsent rules), breaks "turn off your ad blocker" walls, closes floating autoplay video boxes, and **blocks ad pop-ups and pop-unders**: a tab a page opens to an ad is closed, and a page script sending you to an ad is stopped, using the lists' `$popup` rules (Ghostery's engine drops them, so GetReckedAds runs them in a second small engine). |
+| **Annoyances** | Rejects cookie banners automatically (DuckDuckGo's autoconsent rules), breaks "turn off your ad blocker" walls, closes floating autoplay video boxes, and **blocks ad pop-ups and pop-unders**: a tab a page opens to an ad is closed, and a page script sending you to an ad is stopped, using the lists' `$popup` rules (Ghostery's engine drops them, so GetWreckedAds runs them in a second small engine). |
 | **Easier fixing** | One-click **Site broken?** flow (Relaxed mode, then Off). An element picker with Wider/Narrower and a live preview, with a touch layout on phones. A plain-English log that names the rule and list behind every block. A weekly "what got wrecked" summary. |
 | **Your devices** | Works on Firefox for desktop and Android. Copy your setup between phone and computer with a link or QR code, no account: the other device shows exactly what would change before importing. |
 | **Privacy** | Strips tracking tags from links (on navigation *and* on copy), skips Google/Facebook/Reddit/LinkedIn/Steam redirect hops, **unmasks CNAME-disguised trackers** via DNS, and trims referrers. |
@@ -16,9 +16,9 @@ Page fixes (uBlock's "scriptlets") run in the page's own context **before any pa
 
 ## Install
 
-Get it from Mozilla's add-on site: **https://addons.mozilla.org/firefox/addon/getreckedads/** (Firefox on desktop and Android, version 140 or later). Mozilla reviews every version and updates arrive by themselves.
+Get it from Mozilla's add-on site: **https://addons.mozilla.org/firefox/addon/getwreckedads/** (Firefox on desktop and Android, version 140 or later). Mozilla reviews every version and updates arrive by themselves.
 
-On first start it opens a short welcome page. Blocking, cookie banners, link cleaning, SponsorBlock and caption-based promo skipping all work straight away. SponsorBlock lookups send SponsorBlock a 4-character hash prefix of the video ID, so Firefox lists them as browsing activity when you add GetReckedAds; the SponsorBlock switch (welcome page or Features) turns them off.
+On first start it opens a short welcome page. Blocking, cookie banners, link cleaning, SponsorBlock and caption-based promo skipping all work straight away. SponsorBlock lookups send SponsorBlock a 4-character hash prefix of the video ID, so Firefox lists them as browsing activity when you add GetWreckedAds; the SponsorBlock switch (welcome page or Features) turns them off.
 
 ## Privacy
 
@@ -37,7 +37,7 @@ npm run build         # dist/ (release) — compiles the bundled engine snapshot
 npm run typecheck
 npm test              # unit tests
 npm run e2e           # hidden Firefox, throwaway profile: smoke + features + YouTube
-npm run bench         # side by side: no blocker / uBlock Origin / GetReckedAds
+npm run bench         # side by side: no blocker / uBlock Origin / GetWreckedAds
 ```
 
 The e2e tests use a separate test build (`dist-test/`). It adds a bridge content script for `http://127.0.0.1/__control` pages, because WebDriver can't open `moz-extension:` pages. Release builds don't include it.

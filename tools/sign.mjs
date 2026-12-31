@@ -1,4 +1,4 @@
-// Submits dist/ to addons.mozilla.org. GetReckedAds is LISTED (public) from
+// Submits dist/ to addons.mozilla.org. GetWreckedAds is LISTED (public) from
 // 0.4.0: Mozilla reviews each version, signs it, and delivers it to everyone
 // who installed it. The listing text lives in tools/amo-listing.json and the
 // notes for reviewers in tools/amo-reviewer-notes.md.

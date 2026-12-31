@@ -1,4 +1,4 @@
-# Installs Firefox Developer Edition and sets it up to run GetReckedAds
+# Installs Firefox Developer Edition and sets it up to run GetWreckedAds
 # unsigned. Runs elevated (one UAC prompt). Everything is written inside the
 # Developer Edition install folder, so it applies to every profile:
 #   - autoconfig: xpinstall.signatures.required = false (only Developer
@@ -30,7 +30,7 @@ try {
     'pref("general.config.obscure_value", 0);'
   )
   Set-Content -Path (Join-Path $dir 'getrreckedads.cfg') -Encoding ascii -Value @(
-    '// GetReckedAds: allow the unsigned local build of the extension.',
+    '// GetWreckedAds: allow the unsigned local build of the extension.',
     'defaultPref("xpinstall.signatures.required", false);'
   )
   'autoconfig written'

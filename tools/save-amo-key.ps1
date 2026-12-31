@@ -4,9 +4,9 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $file = Join-Path $root 'amo-credentials.json'
-$Host.UI.RawUI.WindowTitle = 'GetReckedAds - save your Mozilla API key'
+$Host.UI.RawUI.WindowTitle = 'GetWreckedAds - save your Mozilla API key'
 Write-Host ''
-Write-Host '  GetReckedAds: save your Mozilla API key' -ForegroundColor Cyan
+Write-Host '  GetWreckedAds: save your Mozilla API key' -ForegroundColor Cyan
 Write-Host '  On the Mozilla page, after "Generate new credentials", you see two values.' -ForegroundColor Gray
 Write-Host '  Copy each one, then right-click in this window (or press Ctrl+V) to paste it.' -ForegroundColor Gray
 Write-Host ''

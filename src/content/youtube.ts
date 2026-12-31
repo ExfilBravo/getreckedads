@@ -151,7 +151,7 @@ function paintMarkButton(): void {
   if (!markBtn) return;
   markBtn.textContent = '';
   markBtn.append(scissorsIcon(markStart === null ? '#fff' : '#ff5a36'));
-  markBtn.title = markStart === null ? `Mark a part to skip (GetReckedAds)${MOBILE ? '' : ', or press ;'}` : `Marking from ${mmss(markStart)}: press again at the end`;
+  markBtn.title = markStart === null ? `Mark a part to skip (GetWreckedAds)${MOBILE ? '' : ', or press ;'}` : `Marking from ${mmss(markStart)}: press again at the end`;
 }
 
 function ensureMarkButton(): void {

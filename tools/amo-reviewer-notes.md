@@ -1,4 +1,4 @@
-Open-source content blocker (GPL-3.0). Source: https://github.com/ExfilBravo/getreckedads (same as the uploaded package).
+Open-source content blocker (GPL-3.0). Source: https://github.com/ExfilBravo/getwreckedads (same as the uploaded package).
 
 BUILD (deterministic; details in BUILDING.md): Node 24 + npm 11. Run "npm ci" then "node build.mjs". Output is dist/. Bundled with esbuild, not minified. CI rebuilds it on Ubuntu ARM64 with identical checksums.
 

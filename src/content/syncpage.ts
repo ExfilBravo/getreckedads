@@ -10,8 +10,8 @@ const say = (text: string) => {
 };
 if (code) {
   void browser.runtime.sendMessage({ type: 'sync:offer', code }).then((ok) => {
-    say(ok ? 'GetReckedAds opened its import screen in a new tab. Nothing changes until you press Import there.' : 'GetReckedAds couldn’t read this link. Make a fresh one on your other device.');
-  }).catch(() => say('GetReckedAds couldn’t read this link.'));
+    say(ok ? 'GetWreckedAds opened its import screen in a new tab. Nothing changes until you press Import there.' : 'GetWreckedAds couldn’t read this link. Make a fresh one on your other device.');
+  }).catch(() => say('GetWreckedAds couldn’t read this link.'));
 } else {
-  say('GetReckedAds is installed here. Open a “copy to another device” link to bring settings over.');
+  say('GetWreckedAds is installed here. Open a “copy to another device” link to bring settings over.');
 }

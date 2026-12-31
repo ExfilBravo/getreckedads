@@ -242,7 +242,7 @@ export async function shareSegment(videoId: string, uuid: string): Promise<{ ok:
       body: JSON.stringify({
         videoID: videoId,
         userID: await sbUserId(),
-        userAgent: `GetReckedAds/${browser.runtime.getManifest().version}`,
+        userAgent: `GetWreckedAds/${browser.runtime.getManifest().version}`,
         segments: [{ segment: [seg.start, seg.end], category: seg.category, actionType: 'skip' }],
       }),
     });

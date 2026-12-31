@@ -51,7 +51,7 @@ const exists = spawnSync('gh', ['release', 'view', tag, '--repo', UPDATE_REPO], 
 const notesFile = path.join(root, '.build', `notes-${version}.md`);
 const notes = fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8') : 'Signed by Mozilla. Installed copies pick this up on their own.';
 if (exists) sh('gh', ['release', 'upload', tag, tmp, '--clobber', '--repo', UPDATE_REPO]);
-else sh('gh', ['release', 'create', tag, tmp, '--repo', UPDATE_REPO, '--title', `GetReckedAds ${version}`, '--notes', notes]);
+else sh('gh', ['release', 'create', tag, tmp, '--repo', UPDATE_REPO, '--title', `GetWreckedAds ${version}`, '--notes', notes]);
 fs.rmSync(tmp);
 
 // Then the manifest: newest first, one entry per version.
@@ -64,6 +64,6 @@ const cmp = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map
 entry.updates.sort((a, b) => cmp(a.version, b.version));
 fs.writeFileSync(feedPath, JSON.stringify(feed, null, 2) + '\n');
 sh('git', ['add', 'updates.json'], { cwd: site });
-sh('git', ['commit', '-q', '-m', `GetReckedAds ${version}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`], { cwd: site });
+sh('git', ['commit', '-q', '-m', `GetWreckedAds ${version}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`], { cwd: site });
 sh('git', ['push', '-q'], { cwd: site });
 console.log(`Published ${version}: ${link}\nsha256 ${hash}\nFirefox reads it from the feed within a day (Pages takes ~1 min to refresh).`);

@@ -382,7 +382,7 @@ async function wireTransfer(): Promise<void> {
   on('xferShare', 'click', () => { void navigator.share?.({ title: `${NAME} settings`, url: link }).catch(() => {}); });
   on('xferGo', 'click', async () => {
     const code = findCode((document.getElementById('xferPaste') as HTMLInputElement).value);
-    if (!code || !(await send<boolean>({ type: 'sync:paste', code }))) { toast('That isn’t a GetReckedAds link or code'); return; }
+    if (!code || !(await send<boolean>({ type: 'sync:paste', code }))) { toast('That isn’t a GetWreckedAds link or code'); return; }
     location.hash = 'import';
   });
   on('xferApply', 'click', async () => {
@@ -534,7 +534,7 @@ function wire(): void {
   on('logQ', 'input', (e) => { logSearch = (e.target as HTMLInputElement).value.toLowerCase(); void fillLog(); });
   on('logSave', 'click', async () => {
     const data = await send({ type: 'log:export' });
-    downloadJson(data, `getreckedads-log-${stamp()}.json`);
+    downloadJson(data, `getwreckedads-log-${stamp()}.json`);
     toast('Log saved to your Downloads');
   });
   on('logClear', 'click', () => { const b = document.getElementById('logBox'); if (b) b.innerHTML = '<div class="empty">Cleared. New entries will appear here.</div>'; });
@@ -542,7 +542,7 @@ function wire(): void {
     const blob = new Blob([JSON.stringify(d.settings, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `getreckedads-settings-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `getwreckedads-settings-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   });

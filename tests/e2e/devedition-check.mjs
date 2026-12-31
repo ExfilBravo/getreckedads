@@ -34,7 +34,7 @@ try {
     ok = r.ad === 'none' && r.gpt === 'none' && r.content !== 'none' && !r.gaLoaded;
     if (ok) break;
   }
-  console.log(ok ? 'PASS' : 'FAIL', 'Developer Edition auto-installed GetReckedAds and it blocks/hides', JSON.stringify(r));
+  console.log(ok ? 'PASS' : 'FAIL', 'Developer Edition auto-installed GetWreckedAds and it blocks/hides', JSON.stringify(r));
 } finally {
   await browser.close().catch(() => {});
   srv.close();
