@@ -36,6 +36,8 @@ node build.mjs    # writes the add-on to dist/
 
 ## Data files that are not built
 
+- `src/static/icons/*.png`: the logo, drawn in Blender by `tools/logo/scene.py` and sized by
+  `tools/logo/icons.py`, which also holds the 16-pixel versions.
 - `src/shared/admodel.json`: the weights of the small neural network used by the
   "AI ad hunter" (58 inputs, 24 hidden units, 1 output). It is plain numbers; the code
   that runs it is in `src/content/aihunter.ts`, and the features it reads are in

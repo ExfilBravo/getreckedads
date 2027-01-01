@@ -39,19 +39,6 @@ const ENTRIES = {
   dashboard: 'src/pages/dashboard.ts',
 };
 
-// Icons: the PNG set made by tools/make-icons.ps1 from the artwork in art/,
-// or the SVG placeholder before that exists.
-const iconDir = path.join(root, 'src/static/icons');
-const hasPng = fs.existsSync(path.join(iconDir, 'icon-16.png'));
-const ICONS = hasPng
-  ? {
-      app: { 48: 'icons/icon-48.png', 64: 'icons/icon-64.png', 96: 'icons/icon-96.png', 128: 'icons/icon-128.png', 256: 'icons/icon-256.png' },
-      on: { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png' },
-      off: { 16: 'icons/icon-off-16.png', 32: 'icons/icon-off-32.png' },
-      page: 'icons/icon-128.png',
-    }
-  : { app: { 48: 'icons/icon.svg', 96: 'icons/icon.svg' }, on: 'icons/icon.svg', off: 'icons/icon-off.svg', page: 'icons/icon.svg' };
-
 const esbuildOptions = {
   entryPoints: Object.fromEntries(Object.entries(ENTRIES).map(([k, v]) => [k, path.join(root, v)])),
   outdir: dist,
@@ -63,7 +50,7 @@ const esbuildOptions = {
   legalComments: 'inline',
   logLevel: 'warning',
   minifySyntax: true,
-  define: { 'process.env.NODE_ENV': '"production"', __TEST__: TEST ? 'true' : 'false', __ICON_ON__: JSON.stringify(ICONS.on), __ICON_OFF__: JSON.stringify(ICONS.off) },
+  define: { 'process.env.NODE_ENV': '"production"', __TEST__: TEST ? 'true' : 'false' },
 };
 
 function writeManifest() {
@@ -71,8 +58,6 @@ function writeManifest() {
   m.name = NAME;
   m.version = pkg.version;
   m.browser_action.default_title = NAME;
-  m.icons = ICONS.app;
-  m.browser_action.default_icon = ICONS.on;
   m.browser_specific_settings.gecko.id = GECKO_ID;
   // Listed on addons.mozilla.org from 0.4.0: Mozilla delivers updates (no update_url allowed).
   m.web_accessible_resources = ['redirects/*'];
@@ -82,13 +67,6 @@ function writeManifest() {
 
 function copyStatic() {
   copyDir(path.join(root, 'src/static'), dist);
-  // Pages reference icons/icon.svg; point them at the artwork when it exists.
-  if (hasPng) {
-    for (const f of ['popup.html', 'dashboard.html', 'blocked.html']) {
-      const p = path.join(dist, f);
-      fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replaceAll('icons/icon.svg', ICONS.page));
-    }
-  }
   fs.copyFileSync(path.join(root, 'node_modules/@duckduckgo/autoconsent/rules/compact-rules.json'), path.join(dist, 'consent-rules.json'));
   fs.copyFileSync(path.join(root, 'assets/resources.json'), path.join(dist, 'resources.json'));
 }

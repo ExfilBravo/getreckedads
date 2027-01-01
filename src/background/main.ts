@@ -38,7 +38,7 @@ async function syncYouTubeMain(): Promise<void> {
 async function refreshIcon(tabId: number, url?: string): Promise<void> {
   let host = '';
   try { host = url ? new URL(url).hostname : ''; } catch { /* ignore */ }
-  await setTabIcon(tabId, siteMode(host) === 'on');
+  await setTabIcon(tabId, siteMode(host) !== 'off');
 }
 
 async function start(): Promise<void> {

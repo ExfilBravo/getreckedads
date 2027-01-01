@@ -1,12 +1,12 @@
-// "Mark it yourself": use the ✂ player button to mark 14:26-14:59 of
-// ENuXsYY8354 (a self-promo SponsorBlock has no data for), reload, and check
-// playback jumps over it. Never presses "Share" (that would publish to
-// SponsorBlock's real database).
+// "Mark it yourself": use the ✂ player button to mark part of a video, reload, and
+// check playback jumps over it. The part is near the start on purpose: YouTube stalls
+// a hidden, signed-out Firefox that jumps far ahead, with or without an ad blocker.
+// Never presses "Share" (that would publish to SponsorBlock's real database).
 import path from 'node:path';
 import { start, serve, waitForEngine, shotDir, sleep } from './harness.mjs';
 
-const VID = process.env.VID || 'ENuXsYY8354';
-const A = Number(process.env.FROM || 866), B = Number(process.env.TO || 899);
+const VID = process.env.VID || '6Uu07QJDq0I';
+const A = Number(process.env.FROM || 10), B = Number(process.env.TO || 20);
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const srv = await serve(8783, {});
 const { browser, close, ext } = await start({ port: 8783 });

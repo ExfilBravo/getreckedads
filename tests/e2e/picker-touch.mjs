@@ -26,6 +26,10 @@ const centerOf = (page, sel) => page.evaluate((s) => { const r = document.queryS
 const button = (page, a) => ui(page, `const b = [...sr.querySelectorAll('button[data-a="${a}"]')].find((x) => x.offsetParent !== null); if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.height];`);
 try {
   await waitForEngine(ext);
+  // The AI ad hunter would take the fake ad away first; this is about picking it by hand.
+  const before = await ext({ type: 'dash:get' });
+  before.settings.ai.enabled = false;
+  await ext({ type: 'dash:save', settings: before.settings });
   const page = await browser.newPage();
   await page.setViewport({ width: 412, height: 860 });
   await page.goto(`http://grads.test:${PORT}/phone`, { waitUntil: 'load' });

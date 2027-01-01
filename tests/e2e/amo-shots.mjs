@@ -29,7 +29,7 @@ window.browser = {
 };`;
 // A plain frame for the popup shot: the popup at its real size beside a short caption.
 const FRAME = (cap, sub) => `<!doctype html><meta charset="utf-8"><body style="margin:0;width:1280px;height:800px;display:flex;align-items:center;justify-content:center;gap:72px;background:linear-gradient(135deg,#1a1a22,#0f0f12);font-family:system-ui,sans-serif;color:#f1f1f4">
-<div style="max-width:430px"><div style="font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1">${cap}</div><div style="margin-top:16px;font-size:19px;line-height:1.5;color:#b4b4c0">${sub}</div></div>
+<div style="max-width:430px"><img src="/ui/icons/icon-256.png" alt="" style="width:200px;height:200px;margin:0 0 26px -8px"><div style="font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1">${cap}</div><div style="margin-top:16px;font-size:19px;line-height:1.5;color:#b4b4c0">${sub}</div></div>
 <iframe src="/ui/popup.html" style="width:360px;height:700px;border:0;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);background:#17171c"></iframe></body>`;
 
 const srv = await serve(PORT, {});

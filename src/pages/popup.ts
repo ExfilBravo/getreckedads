@@ -58,6 +58,7 @@ function render(): void {
   const toggle = $<HTMLInputElement>('siteToggle');
   toggle.checked = st.mode !== 'off';
   toggle.disabled = !st.enabled;
+  $<HTMLImageElement>('logo').src = st.mode === 'off' ? 'icons/icon-off-128.png' : 'icons/icon-128.png';
   $('powerTitle').textContent = st.mode === 'off' ? 'Blocking is off here' : 'Blocking on this site';
   $('powerSub').textContent = st.mode === 'off' ? 'Turn it back on with the switch' : st.mode === 'relaxed' ? 'Relaxed mode keeps ads and trackers blocked' : 'Ads, trackers and annoyances';
   $('pauseRow').hidden = st.mode === 'off';

@@ -1,3 +1,5 @@
+<img src="src/static/icons/icon-256.png" width="160" alt="The GetWreckedAds logo: a pop-up window, knocked out cold">
+
 # GetWreckedAds
 
 A Firefox content blocker. It blocks ads and trackers about as well as uBlock Origin, using the same filter lists and Ghostery's open-source filter engine, and adds things uBlock leaves out:

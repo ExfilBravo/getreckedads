@@ -1,9 +1,10 @@
 // Per-tab bookkeeping: counters, the toolbar badge and the request log.
 import { NAME } from '../shared/brand';
 
-// Replaced by build.mjs with the PNG sizes once the artwork exists.
-const ICON_ON: string | Record<string, string> = __ICON_ON__;
-const ICON_OFF: string | Record<string, string> = __ICON_OFF__;
+// The pop-up is knocked out while ads are blocked, and grey and wide awake where blocking is off.
+const iconSet = (name: string) => Object.fromEntries([16, 32, 64, 128].map((n) => [n, `icons/${name}-${n}.png`]));
+const ICON_ON = iconSet('icon');
+const ICON_OFF = iconSet('icon-off');
 
 export type LogKind =
   | 'block' | 'redirect' | 'clean' | 'unwrap' | 'uncloak' | 'strict'
